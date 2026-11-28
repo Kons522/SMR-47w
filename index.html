@@ -1,0 +1,787 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0">
+  <title>Дашборд СМР — 47 КН (Мобильная версия)</title>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --card: #1e293b;
+      --card-hover: #263348;
+      --border: #334155;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --plan: #38bdf8;
+      --fact: #10b981;
+      --forecast: #f59e0b;
+      --danger: #f43f5e;
+      --sticky-bg: #162032;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.4;
+      padding: 16px;
+    }
+
+    .container {
+      max-width: 1440px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    /* Шапка */
+    .header {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 18px 20px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+    .header h1 {
+      font-size: 20px;
+      font-weight: 700;
+      color: var(--text);
+    }
+    .header p {
+      font-size: 13px;
+      color: var(--muted);
+      margin-top: 3px;
+    }
+    .legend-badges {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .badge-dot {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 12px;
+      padding: 5px 10px;
+      border-radius: 20px;
+      background: rgba(15, 23, 42, 0.7);
+      border: 1px solid var(--border);
+    }
+    .dot { width: 9px; height: 9px; border-radius: 50%; }
+
+    /* KPI Облачка (1 прогресс + 4 эффективность) */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 12px;
+    }
+    .kpi-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px 16px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+    .kpi-card.highlight-fact { border-left: 4px solid var(--fact); }
+    .kpi-card.highlight-warn { border-left: 4px solid var(--forecast); }
+    .kpi-title {
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
+    .kpi-val {
+      font-size: 22px;
+      font-weight: 700;
+      margin-bottom: 4px;
+    }
+    .kpi-sub {
+      font-size: 12px;
+      color: var(--muted);
+    }
+    .text-fact { color: var(--fact); }
+    .text-plan { color: var(--plan); }
+    .text-forecast { color: var(--forecast); }
+    .text-danger { color: var(--danger); }
+
+    /* Секции и графики */
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1.3fr 1fr;
+      gap: 16px;
+    }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 18px;
+    }
+    .card-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+    .card-title {
+      font-size: 16px;
+      font-weight: 700;
+    }
+    .card-subtitle {
+      font-size: 12px;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+    .chart-box {
+      position: relative;
+      height: 290px;
+      width: 100%;
+    }
+
+    /* Выноски по бригадам Пондеры */
+    .crew-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(195px, 1fr));
+      gap: 10px;
+      margin-top: 14px;
+    }
+    .crew-item {
+      background: rgba(15, 23, 42, 0.65);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+    }
+    .crew-name {
+      font-size: 12px;
+      color: var(--muted);
+      margin-bottom: 4px;
+    }
+    .crew-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+    }
+    .crew-num {
+      font-size: 18px;
+      font-weight: 700;
+      color: var(--fact);
+    }
+    .crew-delta {
+      font-size: 12px;
+      font-weight: 600;
+      padding: 2px 6px;
+      border-radius: 6px;
+    }
+    .delta-pos { background: rgba(16, 185, 129, 0.15); color: var(--fact); }
+    .delta-neg { background: rgba(244, 63, 94, 0.15); color: var(--danger); }
+    .delta-zero { background: rgba(148, 163, 184, 0.15); color: var(--muted); }
+    .crew-need {
+      font-size: 11px;
+      color: var(--forecast);
+      margin-top: 4px;
+    }
+
+    /* Фильтры и таблица КФО */
+    .toolbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+    .filter-btns {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    .btn-filter {
+      background: rgba(15, 23, 42, 0.8);
+      color: var(--muted);
+      border: 1px solid var(--border);
+      padding: 6px 12px;
+      border-radius: 8px;
+      font-size: 12px;
+      cursor: pointer;
+      transition: 0.2s;
+    }
+    .btn-filter.active, .btn-filter:hover {
+      background: var(--plan);
+      color: #0f172a;
+      border-color: var(--plan);
+      font-weight: 600;
+    }
+    .scroll-hint {
+      display: none;
+      font-size: 11px;
+      color: var(--plan);
+      background: rgba(56, 189, 248, 0.12);
+      padding: 4px 10px;
+      border-radius: 6px;
+    }
+
+    .table-wrapper {
+      width: 100%;
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+    }
+    table {
+      width: 100%;
+      border-collapse: separate;
+      border-spacing: 0;
+      font-size: 12.5px;
+      white-space: nowrap;
+    }
+    th, td {
+      padding: 9px 11px;
+      border-bottom: 1px solid var(--border);
+      border-right: 1px solid rgba(51, 65, 85, 0.5);
+      text-align: right;
+    }
+    th {
+      background: #162032;
+      color: var(--muted);
+      font-weight: 600;
+      font-size: 11.5px;
+    }
+    th.group-head {
+      text-align: center;
+      color: var(--text);
+      background: #0b1220;
+      font-size: 12px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    /* Закрепленная 1-я колонка */
+    th.sticky-col, td.sticky-col {
+      position: sticky;
+      left: 0;
+      z-index: 2;
+      text-align: left;
+      background: var(--sticky-bg);
+      border-right: 2px solid var(--border);
+      font-weight: 600;
+      min-width: 220px;
+      max-width: 240px;
+      white-space: normal;
+    }
+    th.sticky-col { z-index: 3; background: #0b1220; }
+    tr:hover td { background: var(--card-hover); }
+    tr:hover td.sticky-col { background: #1e2d45; }
+
+    .pill {
+      display: inline-block;
+      padding: 2px 6px;
+      border-radius: 5px;
+      font-weight: 600;
+      font-size: 11.5px;
+    }
+    .pill-pos { background: rgba(16, 185, 129, 0.16); color: var(--fact); }
+    .pill-neg { background: rgba(244, 63, 94, 0.16); color: var(--danger); }
+    .pill-neu { background: rgba(148, 163, 184, 0.16); color: var(--muted); }
+
+    /* Адаптив под телефон */
+    @media (max-width: 1024px) {
+      .kpi-grid { grid-template-columns: repeat(2, 1fr); }
+      .grid-2 { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 640px) {
+      body { padding: 10px; }
+      .header { padding: 14px; }
+      .header h1 { font-size: 17px; }
+      .kpi-grid { grid-template-columns: 1fr; gap: 10px; }
+      .kpi-val { font-size: 20px; }
+      .chart-box { height: 255px; }
+      .scroll-hint { display: inline-block; }
+      th.sticky-col, td.sticky-col {
+        min-width: 135px;
+        max-width: 142px;
+        font-size: 11.5px;
+        padding: 7px 8px;
+      }
+      th, td { padding: 7px 8px; font-size: 11.5px; }
+    }
+  </style>
+</head>
+<body>
+<div class="container">
+
+  <!-- Шапка -->
+  <div class="header">
+    <div>
+      <h1>Сводный дашборд выполнения СМР — 47 КН (на 22.11.2026)</h1>
+      <p>Прогресс строительства, эффективность выработки и фактическая мобилизация Пондеры</p>
+    </div>
+    <div class="legend-badges">
+      <span class="badge-dot"><span class="dot" style="background:var(--plan)"></span>План</span>
+      <span class="badge-dot"><span class="dot" style="background:var(--fact)"></span>Факт (до 47 КН)</span>
+      <span class="badge-dot"><span class="dot" style="background:var(--forecast)"></span>Прогноз / Расчётная мобилизация</span>
+    </div>
+  </div>
+
+  <!-- 5 верхних KPI-облачков (1 прогресс + 4 эффективность) -->
+  <div class="kpi-grid">
+    <div class="kpi-card highlight-fact">
+      <div class="kpi-title">Прогресс СМР на сегодня (47 КН)</div>
+      <div class="kpi-val text-fact">66,16%</div>
+      <div class="kpi-sub">План: <span class="text-plan">71,02%</span> · Откл.: <span class="text-danger">-4,87 п.п.</span> · Шаг нед.: <span class="text-fact">+1,03 п.п.</span></div>
+    </div>
+
+    <div class="kpi-card">
+      <div class="kpi-title">Выработка за неделю (всего)</div>
+      <div class="kpi-val text-fact">25 128 <span style="font-size:13px;font-weight:400;">чел.-ч</span></div>
+      <div class="kpi-sub">План: <span class="text-plan">35 829 чел.-ч</span> · Откл.: <span class="text-danger">-10 701 чел.-ч</span> (70,1%)</div>
+    </div>
+
+    <div class="kpi-card">
+      <div class="kpi-title">Выработка на 1 человека (47 КН)</div>
+      <div class="kpi-val text-fact">27,9 <span style="font-size:13px;font-weight:400;">чел.-ч/нед</span></div>
+      <div class="kpi-sub">План: <span class="text-plan">49,0 чел.-ч/нед</span> · В день: <span class="text-fact">4,65 ч</span> (план 8,17 ч)</div>
+    </div>
+
+    <div class="kpi-card">
+      <div class="kpi-title">Фактическая численность и фонд</div>
+      <div class="kpi-val text-fact">901 <span style="font-size:13px;font-weight:400;">чел.</span></div>
+      <div class="kpi-sub">План: <span class="text-plan">731 чел.</span> (+170) · Фонд нед.: <b>54 060 чел.-ч</b></div>
+    </div>
+
+    <div class="kpi-card highlight-warn">
+      <div class="kpi-title">Эффективность освоения (CPI)</div>
+      <div class="kpi-val text-forecast">46,5% <span style="font-size:13px;font-weight:400;">(0,46)</span></div>
+      <div class="kpi-sub">План: <span class="text-plan">81,7% (0,82)</span> · База 46–47 КН: <b>45,0%</b></div>
+    </div>
+  </div>
+
+  <!-- Блок 1: Динамика прогресса -->
+  <div class="grid-2">
+    <div class="card">
+      <div class="card-header">
+        <div>
+          <div class="card-title">Динамика общего прогресса СМР (S-кривая)</div>
+          <div class="card-subtitle">Зелёным — факт до 47 КН, оранжевым — прогноз до февраля 2027 г.</div>
+        </div>
+      </div>
+      <div class="chart-box">
+        <canvas id="sCurveChart"></canvas>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-header">
+        <div>
+          <div class="card-title">Шаг прироста прогресса по периодам, п.п.</div>
+          <div class="card-subtitle">Сравнение планового и фактического/прогнозного темпа</div>
+        </div>
+      </div>
+      <div class="chart-box">
+        <canvas id="stepChart"></canvas>
+      </div>
+    </div>
+  </div>
+
+  <!-- Блок 2: Фактическая мобилизация Пондеры и расчетная мобилизация -->
+  <div class="card">
+    <div class="card-header">
+      <div>
+        <div class="card-title">Фактическая мобилизация Пондеры (901 чел., +54 за нед.) и расчетная мобилизация</div>
+        <div class="card-subtitle">Калибровка потребности персонала по фактической выработке 46–47 КН (0,450 норм.-ч / факт. чел.-ч)</div>
+      </div>
+    </div>
+
+    <div class="chart-box" style="height: 300px;">
+      <canvas id="mobChart"></canvas>
+    </div>
+
+    <div class="crew-grid" id="crewGrid"></div>
+  </div>
+
+  <!-- Блок 3: Единая таблица КФО + натуральная выработка -->
+  <div class="card">
+    <div class="toolbar">
+      <div>
+        <div class="card-title">Ключевые физические объемы (КФО) и выработка за 47 КН</div>
+        <div class="card-subtitle">Накопительное выполнение с начала проекта, динамика за неделю и выработка в физ. единицах</div>
+      </div>
+      <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+        <span class="scroll-hint">↔ Сдвигайте таблицу влево</span>
+        <div class="filter-btns">
+          <button class="btn-filter active" onclick="filterTable('all', this)">Все (14)</button>
+          <button class="btn-filter" onclick="filterTable('lag', this)">Отстающие (дельта &lt; 0)</button>
+          <button class="btn-filter" onclick="filterTable('lead', this)">Опережающие (дельта &ge; 0)</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="table-wrapper">
+      <table id="kfoTable">
+        <thead>
+          <tr>
+            <th class="sticky-col" rowspan="2">Наименование работ</th>
+            <th class="group-head" colspan="4">Накопительно на 47 КН (всего)</th>
+            <th class="group-head" colspan="3">Динамика за неделю (46 → 47 КН)</th>
+            <th class="group-head" colspan="4">Выработка из физ. объёмов (47 КН)</th>
+          </tr>
+          <tr>
+            <th>Всего проект</th>
+            <th>План 47 КН</th>
+            <th>Факт 47 КН</th>
+            <th>Дельта всего</th>
+            <th>План за нед.</th>
+            <th>Факт за нед.</th>
+            <th>Дельта нед.</th>
+            <th>Потрачено чел.-ч (бриг.)</th>
+            <th>Выраб. факт (нед / 1 чел.)</th>
+            <th>Выраб. факт (день / 1 чел.)</th>
+            <th>План выраб. (день / 1 чел.)</th>
+          </tr>
+        </thead>
+        <tbody id="kfoBody"></tbody>
+      </table>
+    </div>
+  </div>
+
+</div>
+
+<script>
+  Chart.defaults.color = '#94a3b8';
+  Chart.defaults.borderColor = 'rgba(51, 65, 85, 0.55)';
+  Chart.defaults.font.family = '-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif';
+
+  // 1. S-кривая прогресса (План / Факт / Прогноз)
+  new Chart(document.getElementById('sCurveChart'), {
+    type: 'line',
+    data: {
+      labels: ['45 КН', '46 КН', '47 КН (сегодня)', 'Ноя 2026', 'Дек 2026', 'Янв 2027', 'Фев 2027'],
+      datasets: [
+        {
+          label: 'План',
+          data: [67.88, 69.56, 71.02, 72.60, 83.10, 85.90, 87.80],
+          borderColor: '#38bdf8',
+          backgroundColor: 'rgba(56, 189, 248, 0.1)',
+          borderWidth: 2.5,
+          tension: 0.25,
+          pointRadius: 4
+        },
+        {
+          label: 'Факт (до 47 КН)',
+          data: [58.95, 65.13, 66.16, null, null, null, null],
+          borderColor: '#10b981',
+          backgroundColor: 'rgba(16, 185, 129, 0.15)',
+          borderWidth: 3,
+          tension: 0.2,
+          pointRadius: 5
+        },
+        {
+          label: 'Прогноз',
+          data: [null, null, 66.16, 68.67, 79.84, 85.94, 89.94],
+          borderColor: '#f59e0b',
+          backgroundColor: 'rgba(245, 158, 11, 0.15)',
+          borderWidth: 3,
+          borderDash: [6, 4],
+          tension: 0.25,
+          pointRadius: 5
+        }
+      ]
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      plugins: {
+        legend: { position: 'top', labels: { usePointStyle: true, boxWidth: 8 } },
+        tooltip: {
+          callbacks: {
+            label: ctx => `${ctx.dataset.label}: ${ctx.parsed.y !== null ? ctx.parsed.y.toFixed(2) + '%' : ''}`
+          }
+        }
+      },
+      scales: {
+        y: {
+          min: 55,
+          max: 95,
+          ticks: { callback: v => v + '%' }
+        }
+      }
+    }
+  });
+
+  // 2. Шаг прироста прогресса по периодам
+  new Chart(document.getElementById('stepChart'), {
+    type: 'bar',
+    data: {
+      labels: ['46 КН', '47 КН', 'Ост. нояб.', 'Декабрь', 'Январь', 'Февраль'],
+      datasets: [
+        {
+          label: 'План шага, п.п.',
+          data: [1.68, 1.46, 1.58, 10.50, 2.80, 1.90],
+          backgroundColor: 'rgba(56, 189, 248, 0.75)',
+          borderRadius: 5
+        },
+        {
+          label: 'Факт шага, п.п.',
+          data: [6.18, 1.03, null, null, null, null],
+          backgroundColor: '#10b981',
+          borderRadius: 5
+        },
+        {
+          label: 'Прогноз шага, п.п.',
+          data: [null, null, 2.52, 11.16, 6.10, 4.00],
+          backgroundColor: '#f59e0b',
+          borderRadius: 5
+        }
+      ]
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      plugins: {
+        legend: { position: 'top', labels: { usePointStyle: true, boxWidth: 8 } },
+        tooltip: {
+          callbacks: {
+            label: ctx => `${ctx.dataset.label}: +${ctx.parsed.y.toFixed(2)} п.п.`
+          }
+        }
+      },
+      scales: {
+        x: { stacked: false },
+        y: { ticks: { callback: v => '+' + v + ' п.п.' } }
+      }
+    }
+  });
+
+  // 3. Диаграмма мобилизации Пондеры (БЕЗ розовой легенды, оранжевая = "Расчетная мобилизация")
+  new Chart(document.getElementById('mobChart'), {
+    type: 'bar',
+    data: {
+      labels: ['45 КН', '46 КН', '47 КН (сегодня)', 'Ноябрь (ост.)', 'Декабрь 2026', 'Январь 2027', 'Февраль 2027'],
+      datasets: [
+        {
+          label: 'План (график)',
+          data: [731, 731, 731, 731, 784, 395, 395],
+          type: 'line',
+          borderColor: '#38bdf8',
+          backgroundColor: '#38bdf8',
+          borderWidth: 2.5,
+          pointRadius: 4,
+          tension: 0.15,
+          order: 0
+        },
+        {
+          label: 'Факт Пондеры (на площадке)',
+          data: [825, 847, 901, 901, 901, 901, 515],
+          backgroundColor: '#10b981',
+          borderRadius: 5,
+          stack: 'stack1',
+          order: 1
+        },
+        {
+          label: 'Расчетная мобилизация',
+          data: [0, 0, 0, 593, 706, 324, 0],
+          backgroundColor: '#f59e0b',
+          borderRadius: 5,
+          stack: 'stack1',
+          order: 1
+        }
+      ]
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      plugins: {
+        legend: { position: 'top', labels: { usePointStyle: true, boxWidth: 9 } },
+        tooltip: {
+          callbacks: {
+            label: ctx => {
+              const val = ctx.parsed.y;
+              if (ctx.dataset.label === 'Расчетная мобилизация' && val === 0) return null;
+              if (ctx.dataset.label === 'Расчетная мобилизация') {
+                const base = ctx.chart.data.datasets[1].data[ctx.dataIndex];
+                return `Расчетная мобилизация (донабор): +${val} чел. (итого ${base + val} чел.)`;
+              }
+              return `${ctx.dataset.label}: ${val} чел.`;
+            }
+          }
+        }
+      },
+      scales: {
+        x: { stacked: true },
+        y: {
+          stacked: true,
+          beginAtZero: true,
+          max: 1800,
+          ticks: { callback: v => v + ' чел.' }
+        }
+      }
+    }
+  });
+
+  // Выноски по бригадам Пондеры на 47 КН
+  const crews = [
+    { name: 'Трубопроводы (монтаж/сдача/исп.)', fact: 418, delta: 43, decNeed: 343 },
+    { name: 'КНС и кабель (электромонтаж)', fact: 143, delta: 11, decNeed: 616 },
+    { name: 'Прочие работы (нераспред.)', fact: 143, delta: 23, decNeed: 143 },
+    { name: 'Сварка ТТП (DI)', fact: 100, delta: 0, decNeed: 151 },
+    { name: 'Металлоконструкции', fact: 83, delta: -3, decNeed: 17 },
+    { name: 'Техн. оборудование', fact: 14, delta: -5, decNeed: 26 },
+    { name: 'Изоляция', fact: 0, delta: -15, decNeed: 311 }
+  ];
+
+  const crewGrid = document.getElementById('crewGrid');
+  crews.forEach(c => {
+    const cls = c.delta > 0 ? 'delta-pos' : (c.delta < 0 ? 'delta-neg' : 'delta-zero');
+    const sign = c.delta > 0 ? '+' : '';
+    const diffDec = c.decNeed - c.fact;
+    const decTxt = diffDec > 0 ? `Расч. мобилизация (дек): ${c.decNeed} чел. (+${diffDec})` : `Расч. мобилизация (дек): ${c.decNeed} чел. (хватает)`;
+    crewGrid.innerHTML += `
+      <div class="crew-item">
+        <div class="crew-name">${c.name}</div>
+        <div class="crew-row">
+          <span class="crew-num">${c.fact} чел.</span>
+          <span class="crew-delta ${cls}">${sign}${c.delta} за нед.</span>
+        </div>
+        <div class="crew-need">${decTxt}</div>
+      </div>
+    `;
+  });
+
+  // 4. Данные таблицы КФО и выработки за 47 КН
+  const kfoData = [
+    {
+      name: 'Металлоконструкции, т',
+      tot: '1 180,16', p47: '1 162,61', f47: '1 159,79', dAll: -2.82,
+      pw: '0,04', fw: '2,30', dw: 2.26,
+      hours: '4 980 (83 чел.)', outW: '0,028 т', outD: '0,005 т/дн', planD: '— (0 чел.)'
+    },
+    {
+      name: 'Техн. оборудование, т',
+      tot: '989,00', p47: '936,04', f47: '947,15', dAll: 11.11,
+      pw: '0,00', fw: '0,00', dw: 0.00,
+      hours: '840 (14 чел.)', outW: '0,000 т', outD: '0,000 т/дн', planD: '— (0 чел.)'
+    },
+    {
+      name: 'Техн. трубопроводы (без врезок), DI',
+      tot: '90 851', p47: '82 572', f47: '81 381', dAll: -1191,
+      pw: '1 037,2', fw: '413,0', dw: -624.2,
+      hours: '6 000 (100 чел.)', outW: '4,13 DI', outD: '0,69 DI/дн', planD: '2,08 DI/дн'
+    },
+    {
+      name: 'Врезки в техн. трубопроводы, DI',
+      tot: '9 045', p47: '0', f47: '4 699', dAll: 4699,
+      pw: '0', fw: '0', dw: 0,
+      hours: 'в составе 6 000', outW: '—', outD: '—', planD: '—'
+    },
+    {
+      name: 'Техн. трубопроводы (монтаж), м',
+      tot: '33 310', p47: '22 956,5', f47: '20 201,1', dAll: -2755.4,
+      pw: '1 341,6', fw: '25,1', dw: -1316.5,
+      hours: '25 080 (418 чел.)', outW: '0,06 м', outD: '0,01 м/дн', planD: '1,37 м/дн'
+    },
+    {
+      name: 'Сдача ТТП на конструктив, м',
+      tot: '33 310', p47: '16 533,5', f47: '5 370,0', dAll: -11163.5,
+      pw: '1 892,1', fw: '0,0', dw: -1892.1,
+      hours: 'в составе 25 080', outW: '0,00 м', outD: '0,00 м/дн', planD: '1,93 м/дн'
+    },
+    {
+      name: 'Испытания ТТП, м',
+      tot: '33 310', p47: '15 023,5', f47: '18,6', dAll: -15004.9,
+      pw: '1 842,7', fw: '0,0', dw: -1842.7,
+      hours: 'в составе 25 080', outW: '0,00 м', outD: '0,00 м/дн', planD: '1,88 м/дн'
+    },
+    {
+      name: 'Обратная сборка ТТП, м',
+      tot: '33 310', p47: '12 479,4', f47: '0,0', dAll: -12479.4,
+      pw: '1 535,2', fw: '0,0', dw: -1535.2,
+      hours: 'в составе 25 080', outW: '0,00 м', outD: '0,00 м/дн', planD: '1,57 м/дн'
+    },
+    {
+      name: 'АКЗ трубопроводов, м²',
+      tot: '11 245', p47: '2 498,9', f47: '10 747,1', dAll: 8248.2,
+      pw: '243,4', fw: '0,1', dw: -243.3,
+      hours: '8 580 (прочие)', outW: '0,001 м²', outD: '0,0001 м²/дн', planD: '—'
+    },
+    {
+      name: 'АКЗ металлоконструкций, м²',
+      tot: '8 010', p47: '2 093,7', f47: '5 926,4', dAll: 3832.7,
+      pw: '29,8', fw: '2,1', dw: -27.7,
+      hours: '8 580 (прочие)', outW: '0,014 м²', outD: '0,0024 м²/дн', planD: '—'
+    },
+    {
+      name: 'Изоляция, м²',
+      tot: '14 365', p47: '1 738,2', f47: '565,6', dAll: -1172.6,
+      pw: '0,0', fw: '0,0', dw: 0.0,
+      hours: '0 (0 чел.)', outW: '—', outD: '—', planD: '0,00 м²/дн'
+    },
+    {
+      name: 'Кабеленесущие конструкции, м',
+      tot: '34 779', p47: '29 243,8', f47: '14 149,4', dAll: -15094.4,
+      pw: '433,1', fw: '1 502,4', dw: 1069.3,
+      hours: '8 580 (143 чел.)', outW: '10,51 м', outD: '1,75 м/дн', planD: '0,49 м/дн'
+    },
+    {
+      name: 'Кабель силовой, м',
+      tot: '136 015', p47: '87 487,3', f47: '36 523,6', dAll: -50963.7,
+      pw: '9 342,4', fw: '3 007,6', dw: -6334.8,
+      hours: 'в составе 8 580', outW: '21,03 м', outD: '3,51 м/дн', planD: '10,59 м/дн'
+    },
+    {
+      name: 'Кабель КИПиА, м',
+      tot: '396 850', p47: '212 029,6', f47: '153 800,1', dAll: -58229.5,
+      pw: '5 483,5', fw: '32 815,1', dw: 27331.6,
+      hours: 'в составе 8 580', outW: '229,48 м', outD: '38,25 м/дн', planD: '6,22 м/дн'
+    }
+  ];
+
+  function fmtDelta(val) {
+    if (val > 0) return `<span class="pill pill-pos">+${val.toLocaleString('ru-RU')}</span>`;
+    if (val < 0) return `<span class="pill pill-neg">${val.toLocaleString('ru-RU')}</span>`;
+    return `<span class="pill pill-neu">0</span>`;
+  }
+
+  function renderTable(mode) {
+    const tbody = document.getElementById('kfoBody');
+    tbody.innerHTML = '';
+    kfoData.forEach(r => {
+      if (mode === 'lag' && r.dAll >= 0) return;
+      if (mode === 'lead' && r.dAll < 0) return;
+      tbody.innerHTML += `
+        <tr>
+          <td class="sticky-col">${r.name}</td>
+          <td>${r.tot}</td>
+          <td class="text-plan">${r.p47}</td>
+          <td class="text-fact" style="font-weight:600">${r.f47}</td>
+          <td>${fmtDelta(r.dAll)}</td>
+          <td class="text-plan">${r.pw}</td>
+          <td class="text-fact" style="font-weight:600">${r.fw}</td>
+          <td>${fmtDelta(r.dw)}</td>
+          <td style="color:var(--muted)">${r.hours}</td>
+          <td style="font-weight:600">${r.outW}</td>
+          <td class="text-forecast" style="font-weight:700">${r.outD}</td>
+          <td class="text-plan">${r.planD}</td>
+        </tr>
+      `;
+    });
+  }
+
+  function filterTable(mode, btn) {
+    document.querySelectorAll('.btn-filter').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    renderTable(mode);
+  }
+
+  renderTable('all');
+</script>
+</body>
+</html>
