@@ -3,8 +3,9 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Сводный дашборд СМР — 47 КН (22.11.2026)</title>
+  <title>Сводный дашборд СМР — 47 КН</title>
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chartjs-plugin-datalabels@2.2.0"></script>
   <style>
     :root {
       --bg: #0f172a;
@@ -62,10 +63,10 @@
       display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 14px; margin-bottom: 16px;
     }
     .card h2 { font-size: 14px; font-weight: 700; margin-bottom: 10px; color: #e2e8f0; }
-    .chart-box { position: relative; height: 250px; width: 100%; }
+    .chart-box { position: relative; height: 260px; width: 100%; }
 
     .crew-grid {
-      display: grid; grid-template-columns: repeat(auto-fit, minmax(165px, 1fr)); gap: 10px; margin-top: 12px;
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(175px, 1fr)); gap: 10px; margin-top: 12px;
     }
     .crew-item {
       background: rgba(15, 23, 42, 0.6); border: 1px solid var(--card-border); border-radius: 8px; padding: 10px;
@@ -133,10 +134,10 @@
 
     <div class="card downtime-card">
       <div class="kpi-title">Влияние простоев на прогресс СМР</div>
-      <div class="kpi-val" style="color:#f87171">-4,73% <span style="font-size:14px;font-weight:600">всего (257 733 чел.-ч)</span></div>
-      <div class="kpi-sub">Из них за текущую 47 КН: <span class="badge-neg">-0,06%</span> (3 119 чел.-ч)</div>
+      <div class="kpi-val" style="color:#f87171">-3,20% <span style="font-size:13px;font-weight:600;color:var(--muted)">всего (257 733 чел.-ч)</span></div>
+      <div class="kpi-sub">Из них за текущую 47 КН: <span class="badge-neg">-0,12%</span></div>
       <div class="dt-split">
-        <div>🛡️ <b>Фактор БПЛА:</b><br><span style="color:#fbbf24">-3,74% всего · 0% за 47 КН</span></div>
+        <div>🛡️ <b>Фактор БПЛА:</b><br><span style="color:#fbbf24">-2,20% всего · -0,06% за 47 КН</span></div>
         <div>🔥 <b>Запрет огневых:</b><br><span style="color:#f87171">-0,94% всего · -0,06% за 47 КН</span></div>
       </div>
     </div>
@@ -148,13 +149,13 @@
       <div class="chart-box"><canvas id="progressCurve"></canvas></div>
     </div>
     <div class="card">
-      <h2>Динамика прироста по этапам (%)</h2>
+      <h2>Динамика прироста по месяцам: факт и прогноз с учётом факта (%)</h2>
       <div class="chart-box"><canvas id="stepChart"></canvas></div>
     </div>
   </div>
 
   <div class="card" style="margin-bottom:16px">
-    <h2>Статистика простоев по дням за 47 КН (чел.-ч по факторам)</h2>
+    <h2>Статистика простоев по дням за 47 КН (16.11 – 22.11, чел.-ч)</h2>
     <div class="chart-box" style="height:230px"><canvas id="downtimeChart"></canvas></div>
   </div>
 
@@ -195,40 +196,53 @@
 </div>
 
 <script>
-  const downtimeData = {
-    days: ['Пн (16.11)', 'Вт (17.11)', 'Ср (18.11)', 'Чт (19.11)', 'Пт (20.11)', 'Сб (21.11)', 'Вс (22.11)'],
-    uavHours: [0, 0, 0, 0, 0, 0, 0],
-    fireBanHours: [690, 350, 350, 350, 840, 350, 189]
-  };
+  Chart.register(ChartDataLabels);
 
   new Chart(document.getElementById('progressCurve'), {
     type: 'line',
     data: {
-      labels: ['46 КН', '47 КН (Сегодня)', 'Ноябрь (прогн.)', 'Декабрь (прогн.)', 'Январь (прогн.)', 'Февраль (прогн.)'],
+      labels: ['Окт 26', '46 КН', '47 КН', 'Ноя 26', 'Дек 26', 'Янв 27', 'Фев 27'],
       datasets: [
         {
           label: 'План',
-          data: [69.56, 71.02, 72.60, 83.10, 85.90, 87.80],
-          borderColor: '#38bdf8', backgroundColor: '#38bdf8', tension: 0.25, pointRadius: 4
+          data: [67.39, 69.56, 71.02, 72.60, 83.10, 85.90, 87.80],
+          borderColor: '#38bdf8', backgroundColor: '#38bdf8', tension: 0.25, pointRadius: 4,
+          datalabels: {
+            align: 'top', anchor: 'end', offset: 4, color: '#38bdf8',
+            backgroundColor: 'rgba(15, 23, 42, 0.85)', borderRadius: 4, padding: { top: 2, bottom: 2, left: 4, right: 4 },
+            font: { size: 9, weight: '700' },
+            formatter: v => v !== null ? v.toFixed(2).replace('.', ',') + '%' : ''
+          }
         },
         {
           label: 'Факт',
-          data: [65.13, 66.16, null, null, null, null],
-          borderColor: '#10b981', backgroundColor: '#10b981', borderWidth: 3, tension: 0.2, pointRadius: 5
+          data: [57.42, 65.13, 66.16, null, null, null, null],
+          borderColor: '#10b981', backgroundColor: '#10b981', borderWidth: 3, tension: 0.2, pointRadius: 5,
+          datalabels: {
+            align: 'bottom', anchor: 'start', offset: 4, color: '#34d399',
+            font: { size: 9, weight: '700' },
+            formatter: v => v !== null ? v.toFixed(2).replace('.', ',') + '%' : ''
+          }
         },
         {
           label: 'Прогноз',
-          data: [null, 66.16, 68.67, 79.84, 85.94, 89.94],
-          borderColor: '#f59e0b', backgroundColor: '#f59e0b', borderDash: [6, 4], borderWidth: 3, tension: 0.25, pointRadius: 4
+          data: [null, null, 66.16, 68.67, 79.84, 85.94, 89.94],
+          borderColor: '#f59e0b', backgroundColor: '#f59e0b', borderDash: [5, 5], borderWidth: 3, tension: 0.25, pointRadius: 4,
+          datalabels: {
+            align: 'bottom', anchor: 'start', offset: 4, color: '#fbbf24',
+            font: { size: 9, weight: '700' },
+            formatter: (v, ctx) => (v !== null && ctx.dataIndex > 2) ? v.toFixed(2).replace('.', ',') + '%' : ''
+          }
         }
       ]
     },
     options: {
       responsive: true, maintainAspectRatio: false,
+      layout: { padding: { top: 18, right: 14, left: 6 } },
       plugins: { legend: { labels: { color: '#cbd5e1', font: { size: 11 } } } },
       scales: {
         x: { ticks: { color: '#94a3b8', font: { size: 10 } }, grid: { color: 'rgba(255,255,255,0.05)' } },
-        y: { min: 60, max: 95, ticks: { color: '#94a3b8', callback: v => v + '%' }, grid: { color: 'rgba(255,255,255,0.06)' } }
+        y: { min: 52, max: 96, ticks: { color: '#94a3b8', callback: v => v + '%' }, grid: { color: 'rgba(255,255,255,0.06)' } }
       }
     }
   });
@@ -236,27 +250,44 @@
   new Chart(document.getElementById('stepChart'), {
     type: 'bar',
     data: {
-      labels: ['46→47 КН (Факт)', 'Ост. ноября', 'Декабрь', 'Январь', 'Февраль'],
+      labels: ['Окт 26', 'Ноя 26', 'Дек 26', 'Янв 27', 'Фев 27'],
       datasets: [
         {
-          label: 'План прироста, %',
-          data: [1.46, 1.58, 10.50, 2.80, 1.90],
-          backgroundColor: 'rgba(56, 189, 248, 0.75)', borderRadius: 4
+          label: 'План, %',
+          data: [6.19, 5.21, 10.50, 2.80, 1.90],
+          backgroundColor: 'rgba(56, 189, 248, 0.8)', borderRadius: 4,
+          datalabels: {
+            anchor: 'end', align: 'top', color: '#38bdf8', font: { size: 9, weight: '700' },
+            formatter: v => v !== null ? '+' + v.toFixed(2).replace('.', ',') + '%' : ''
+          }
         },
         {
-          label: 'Факт / Прогноз прироста, %',
-          data: [1.03, 2.52, 11.16, 6.10, 4.00],
-          backgroundColor: ['#10b981', '#f59e0b', '#f59e0b', '#f59e0b', '#f59e0b'],
-          borderRadius: 4
+          label: 'Факт, %',
+          data: [5.80, 8.74, null, null, null],
+          backgroundColor: '#10b981', borderRadius: 4,
+          datalabels: {
+            anchor: 'end', align: 'top', color: '#34d399', font: { size: 9, weight: '700' },
+            formatter: v => v !== null ? '+' + v.toFixed(2).replace('.', ',') + '%' : ''
+          }
+        },
+        {
+          label: 'Прогноз (с учётом факта), %',
+          data: [null, 11.25, 11.17, 6.10, 4.00],
+          backgroundColor: '#f59e0b', borderRadius: 4,
+          datalabels: {
+            anchor: 'end', align: 'top', color: '#fbbf24', font: { size: 9, weight: '700' },
+            formatter: v => v !== null ? '+' + v.toFixed(2).replace('.', ',') + '%' : ''
+          }
         }
       ]
     },
     options: {
       responsive: true, maintainAspectRatio: false,
+      layout: { padding: { top: 18 } },
       plugins: { legend: { labels: { color: '#cbd5e1', font: { size: 11 } } } },
       scales: {
         x: { ticks: { color: '#94a3b8', font: { size: 10 } }, grid: { display: false } },
-        y: { ticks: { color: '#94a3b8', callback: v => '+' + v + '%' }, grid: { color: 'rgba(255,255,255,0.06)' } }
+        y: { max: 14, ticks: { color: '#94a3b8', callback: v => '+' + v + '%' }, grid: { color: 'rgba(255,255,255,0.06)' } }
       }
     }
   });
@@ -264,28 +295,35 @@
   new Chart(document.getElementById('downtimeChart'), {
     type: 'bar',
     data: {
-      labels: downtimeData.days,
+      labels: ['Пн (16.11)', 'Вт (17.11)', 'Ср (18.11)', 'Чт (19.11)', 'Пт (20.11)', 'Сб (21.11)', 'Вс (22.11)'],
       datasets: [
         {
           label: 'Фактор БПЛА (чел.-ч)',
-          data: downtimeData.uavHours,
-          backgroundColor: '#f59e0b',
-          borderRadius: 4
+          data: [419.0, 0, 0, 3027.6, 0, 0, 0],
+          backgroundColor: '#f59e0b', borderRadius: 4,
+          datalabels: { display: false }
         },
         {
           label: 'Запрет огневых работ (чел.-ч)',
-          data: downtimeData.fireBanHours,
-          backgroundColor: '#ef4444',
-          borderRadius: 4
+          data: [690, 350, 350, 350, 840, 350, 189],
+          backgroundColor: '#ef4444', borderRadius: 4,
+          datalabels: {
+            anchor: 'end', align: 'top', color: '#e2e8f0', font: { size: 9, weight: '700' },
+            formatter: (v, ctx) => {
+              const total = v + ctx.chart.data.datasets[0].data[ctx.dataIndex];
+              return total > 0 ? Math.round(total).toLocaleString('ru-RU') : '';
+            }
+          }
         }
       ]
     },
     options: {
       responsive: true, maintainAspectRatio: false,
+      layout: { padding: { top: 16 } },
       plugins: { legend: { labels: { color: '#cbd5e1', font: { size: 11 } } } },
       scales: {
-        x: { stacked: true, ticks: { color: '#94a3b8', font: { size: 11 } }, grid: { display: false } },
-        y: { stacked: true, ticks: { color: '#94a3b8', callback: v => v + ' чел.-ч' }, grid: { color: 'rgba(255,255,255,0.06)' } }
+        x: { stacked: true, ticks: { color: '#94a3b8', font: { size: 10 } }, grid: { display: false } },
+        y: { stacked: true, max: 4000, ticks: { color: '#94a3b8', callback: v => v + ' ч' }, grid: { color: 'rgba(255,255,255,0.06)' } }
       }
     }
   });
@@ -293,39 +331,43 @@
   new Chart(document.getElementById('mobChart'), {
     type: 'bar',
     data: {
-      labels: ['45 КН (Факт)', '46 КН (Факт)', '47 КН (Факт)', 'Ноябрь (прогн.)', 'Декабрь (прогн.)', 'Январь (прогн.)', 'Февраль (прогн.)'],
+      labels: ['45 КН', '46 КН', '47 КН (Сегодня)', 'Ноябрь (прогн.)', 'Декабрь (прогн.)', 'Январь (прогн.)', 'Февраль (прогн.)'],
       datasets: [
         {
           label: 'План (график)',
           data: [731, 731, 731, 731, 784, 395, 395],
-          type: 'line', borderColor: '#38bdf8', backgroundColor: '#38bdf8', borderWidth: 2.5, pointRadius: 4, tension: 0.2
+          type: 'line', borderColor: '#38bdf8', backgroundColor: '#38bdf8', borderWidth: 2.5, pointRadius: 4, tension: 0.2,
+          datalabels: { align: 'bottom', anchor: 'start', color: '#38bdf8', font: { size: 9, weight: '700' } }
         },
         {
           label: 'Факт Пондеры (на площадке)',
           data: [825, 847, 901, null, null, null, null],
-          backgroundColor: '#10b981', borderRadius: 5
+          backgroundColor: '#10b981', borderRadius: 5,
+          datalabels: { anchor: 'end', align: 'top', color: '#34d399', font: { size: 10, weight: '700' } }
         },
         {
           label: 'Прогноз мобилизации Пондеры',
           data: [null, null, null, 1035, 1035, 846, 632],
-          backgroundColor: '#f59e0b', borderRadius: 5
+          backgroundColor: '#f59e0b', borderRadius: 5,
+          datalabels: { anchor: 'end', align: 'top', color: '#fbbf24', font: { size: 10, weight: '700' } }
         }
       ]
     },
     options: {
       responsive: true, maintainAspectRatio: false,
+      layout: { padding: { top: 18 } },
       plugins: { legend: { labels: { color: '#cbd5e1', font: { size: 11 } } } },
       scales: {
         x: { ticks: { color: '#94a3b8', font: { size: 10 } }, grid: { display: false } },
-        y: { ticks: { color: '#94a3b8' }, grid: { color: 'rgba(255,255,255,0.06)' } }
+        y: { max: 1200, ticks: { color: '#94a3b8' }, grid: { color: 'rgba(255,255,255,0.06)' } }
       }
     }
   });
 
+  // Выноски по бригадам Пондеры (убраны "Прочие работы")
   const crews = [
     { name: 'Трубопроводы (монтаж, сдача, исп.)', fact: 418, diff: '+43', prog: '511 чел.' },
     { name: 'КНС и кабель (ЭОМ и КИПиА)', fact: 143, diff: '+11', prog: '257 чел.' },
-    { name: 'Прочие работы (нераспред.)', fact: 143, diff: '+23', prog: '39–264 чел.' },
     { name: 'Сварка ТТП (DI)', fact: 100, diff: '0', prog: '100 чел.' },
     { name: 'Металлоконструкции', fact: 83, diff: '-3', prog: '83 чел.' },
     { name: 'Техн. оборудование', fact: 14, diff: '-5', prog: '21 чел.' },
