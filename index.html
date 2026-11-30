@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Дашборд СМР — 47 КН (22.11.2026)</title>
+  <title>Сводный дашборд СМР — 47 КН (22.11.2026)</title>
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
   <style>
     :root {
@@ -53,9 +53,10 @@
       background: linear-gradient(135deg, rgba(239,68,68,0.12), rgba(30,41,59,0.95));
     }
     .dt-split {
-      display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 8px; padding-top: 8px; border-top: 1px solid rgba(255,255,255,0.08);
+      display: flex; gap: 12px; margin-top: 8px; padding-top: 8px; border-top: 1px solid rgba(255,255,255,0.08);
       font-size: 11px;
     }
+    .dt-split div { flex: 1; }
 
     .charts-grid {
       display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 14px; margin-bottom: 16px;
@@ -102,7 +103,7 @@
   <header>
     <div>
       <h1>Сводный дашборд СМР — 47 КН (22.11.2026)</h1>
-      <div class="sub">Прогресс выполнения, простои (уточнённый расчёт), мобилизация Пондеры и КФО</div>
+      <div class="sub">Прогресс выполнения, простои, мобилизация Пондеры и КФО</div>
     </div>
     <div class="legend-pills">
       <span class="pill"><span class="dot" style="background:var(--plan)"></span>План</span>
@@ -111,14 +112,13 @@
     </div>
   </header>
 
-  <!-- Верхние KPI + Плашка простоя -->
   <div class="kpi-grid">
     <div class="card">
       <div class="kpi-title">Прогресс СМР на сегодня (47 КН)</div>
       <div class="kpi-val" style="color:var(--fact)">66,16%</div>
       <div class="kpi-sub">
-        План: <b>71,02%</b> · Откл.: <span class="badge-neg">-4,87 п.п.</span><br>
-        Шаг за неделю: <span class="badge-pos">+1,03 п.п.</span> (план +1,46 п.п.)
+        План: <b>71,02%</b> · Откл.: <span class="badge-neg">-4,87%</span><br>
+        Шаг за неделю: <span class="badge-pos">+1,03%</span> (план +1,46%)
       </div>
     </div>
 
@@ -133,42 +133,37 @@
 
     <div class="card downtime-card">
       <div class="kpi-title">Влияние простоев на прогресс СМР</div>
-      <div class="kpi-val" style="color:#f87171">-4,73 <span style="font-size:14px;font-weight:600">п.п. всего</span></div>
-      <div class="kpi-sub">Из них за текущую 47 КН: <span class="badge-neg">-0,06 п.п.</span> (3 119 чел.-ч)</div>
+      <div class="kpi-val" style="color:#f87171">-4,73% <span style="font-size:14px;font-weight:600">всего (257 733 чел.-ч)</span></div>
+      <div class="kpi-sub">Из них за текущую 47 КН: <span class="badge-neg">-0,06%</span> (3 119 чел.-ч)</div>
       <div class="dt-split">
-        <div>🛡️ <b>Фактор БПЛА:</b><br><span style="color:#fbbf24">-3,74 п.п. всего</span><br><span style="color:#94a3b8">47 КН: 0,00 п.п.</span></div>
-        <div>🔥 <b>Запрет огневых:</b><br><span style="color:#f87171">-0,94 п.п. всего</span><br><span style="color:#f87171">47 КН: -0,06 п.п.</span></div>
-        <div>📋 <b>Организац.:</b><br><span style="color:#cbd5e1">-0,06 п.п. всего</span><br><span style="color:#94a3b8">47 КН: 0,00 п.п.</span></div>
+        <div>🛡️ <b>Фактор БПЛА:</b><br><span style="color:#fbbf24">-3,74% всего · 0% за 47 КН</span></div>
+        <div>🔥 <b>Запрет огневых:</b><br><span style="color:#f87171">-0,94% всего · -0,06% за 47 КН</span></div>
       </div>
     </div>
   </div>
 
-  <!-- Графики прогресса (без 45 КН) -->
   <div class="charts-grid">
     <div class="card">
       <h2>S-кривая общего прогресса СМР (%)</h2>
       <div class="chart-box"><canvas id="progressCurve"></canvas></div>
     </div>
     <div class="card">
-      <h2>Динамика прироста по этапам (п.п.)</h2>
+      <h2>Динамика прироста по этапам (%)</h2>
       <div class="chart-box"><canvas id="stepChart"></canvas></div>
     </div>
   </div>
 
-  <!-- Статистика простоев по дням за неделю (47 КН: 16.11–22.11) -->
   <div class="card" style="margin-bottom:16px">
-    <h2>Статистика простоев по дням за 47 КН (чел.-ч потерь по факторам)</h2>
+    <h2>Статистика простоев по дням за 47 КН (чел.-ч по факторам)</h2>
     <div class="chart-box" style="height:230px"><canvas id="downtimeChart"></canvas></div>
   </div>
 
-  <!-- Блок мобилизации Пондеры (с 45 КН) -->
   <div class="card" style="margin-bottom:16px">
-    <h2>Мобилизация прямого персонала Пондеры (45–47 КН факт и прогноз, чел.)</h2>
+    <h2>Мобилизация прямого персонала Пондеры (факт и прогноз, чел.)</h2>
     <div class="chart-box"><canvas id="mobChart"></canvas></div>
     <div class="crew-grid" id="crewGrid"></div>
   </div>
 
-  <!-- Таблица КФО -->
   <div class="card">
     <div class="table-header">
       <h2 style="margin:0">Ключевые физические объемы (КФО)</h2>
@@ -200,7 +195,12 @@
 </div>
 
 <script>
-  // 1. S-кривая прогресса (начинается с 46 КН, без 45 КН)
+  const downtimeData = {
+    days: ['Пн (16.11)', 'Вт (17.11)', 'Ср (18.11)', 'Чт (19.11)', 'Пт (20.11)', 'Сб (21.11)', 'Вс (22.11)'],
+    uavHours: [0, 0, 0, 0, 0, 0, 0],
+    fireBanHours: [690, 350, 350, 350, 840, 350, 189]
+  };
+
   new Chart(document.getElementById('progressCurve'), {
     type: 'line',
     data: {
@@ -233,19 +233,18 @@
     }
   });
 
-  // 2. Динамика шага прироста (без 45 КН)
   new Chart(document.getElementById('stepChart'), {
     type: 'bar',
     data: {
       labels: ['46→47 КН (Факт)', 'Ост. ноября', 'Декабрь', 'Январь', 'Февраль'],
       datasets: [
         {
-          label: 'План прироста, п.п.',
+          label: 'План прироста, %',
           data: [1.46, 1.58, 10.50, 2.80, 1.90],
           backgroundColor: 'rgba(56, 189, 248, 0.75)', borderRadius: 4
         },
         {
-          label: 'Факт / Прогноз прироста, п.п.',
+          label: 'Факт / Прогноз прироста, %',
           data: [1.03, 2.52, 11.16, 6.10, 4.00],
           backgroundColor: ['#10b981', '#f59e0b', '#f59e0b', '#f59e0b', '#f59e0b'],
           borderRadius: 4
@@ -262,21 +261,20 @@
     }
   });
 
-  // 3. Столбчатая диаграмма простоев по дням за 47 КН (16.11 - 22.11)
   new Chart(document.getElementById('downtimeChart'), {
     type: 'bar',
     data: {
-      labels: ['Пн (16.11)', 'Вт (17.11)', 'Ср (18.11)', 'Чт (19.11)', 'Пт (20.11)', 'Сб (21.11)', 'Вс (22.11)'],
+      labels: downtimeData.days,
       datasets: [
         {
           label: 'Фактор БПЛА (чел.-ч)',
-          data: [0, 0, 0, 0, 0, 0, 0],
+          data: downtimeData.uavHours,
           backgroundColor: '#f59e0b',
           borderRadius: 4
         },
         {
           label: 'Запрет огневых работ (чел.-ч)',
-          data: [690, 350, 350, 350, 840, 350, 189],
+          data: downtimeData.fireBanHours,
           backgroundColor: '#ef4444',
           borderRadius: 4
         }
@@ -287,12 +285,11 @@
       plugins: { legend: { labels: { color: '#cbd5e1', font: { size: 11 } } } },
       scales: {
         x: { stacked: true, ticks: { color: '#94a3b8', font: { size: 11 } }, grid: { display: false } },
-        y: { stacked: true, ticks: { color: '#94a3b8', callback: v => v + ' ч' }, grid: { color: 'rgba(255,255,255,0.06)' } }
+        y: { stacked: true, ticks: { color: '#94a3b8', callback: v => v + ' чел.-ч' }, grid: { color: 'rgba(255,255,255,0.06)' } }
       }
     }
   });
 
-  // 4. Мобилизация Пондеры (ДОБАВЛЕНА 45 КН: 825 чел.)
   new Chart(document.getElementById('mobChart'), {
     type: 'bar',
     data: {
@@ -325,7 +322,6 @@
     }
   });
 
-  // Выноски по бригадам Пондеры
   const crews = [
     { name: 'Трубопроводы (монтаж, сдача, исп.)', fact: 418, diff: '+43', prog: '511 чел.' },
     { name: 'КНС и кабель (ЭОМ и КИПиА)', fact: 143, diff: '+11', prog: '257 чел.' },
@@ -343,7 +339,6 @@
     </div>
   `).join('');
 
-  // 5. Таблица КФО
   const kfoData = [
     { name: 'Металлоконструкции, т', total: '1 180,2', plan: '1 162,6', fact: '1 159,8', dTot: -2.8, wPlan: '0,04', wFact: '2,30', dWeek: 2.26 },
     { name: 'Техн. оборудование, т', total: '989,0', plan: '936,0', fact: '947,2', dTot: 11.1, wPlan: '0,00', wFact: '0,00', dWeek: 0.0 },
